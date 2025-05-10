@@ -131,6 +131,11 @@ function Todo() {
             Add Task
           </button>
         </div>
+        
+
+
+
+
         <ol className="list-decimal space-y-4 list-inside pl-0">
           {tasks.map((task, index) => (
             <li
@@ -163,6 +168,41 @@ function Todo() {
           ))}
         </ol>
       </div>
+      {tasks.length === 0 && (
+        <div className="flex gap-4 justify-start w-full">
+          <div className="w-full max-w-md bg-white p-6 rounded-xl shadow-md ml-10 mt-45 mr-10 transition-opacity duration-300 animate-fadeIn">
+            <h2 className="text-2xl font-semibold text-gray-800 mb-2">Stay Organized</h2>
+           
+    <ul className="list-disc list-inside text-gray-600 mt-2 space-y-1">
+      <li>Keep your tasks in one place</li>
+      <li>Create, edit, and manage your to-do items with ease.</li>
+      <li>Never lose track of what matters.</li>
+    </ul>
+    
+  </div>
+  <div className="w-full max-w-md bg-white p-6 rounded-xl shadow-md mt-45 mr-10 transition-opacity duration-300 animate-fadeIn">
+  <h2 className="text-2xl font-semibold text-gray-800 mb-2">Boost Productivity</h2>
+ 
+<ul className="list-disc list-inside text-gray-600 mt-2 space-y-1">
+<li>Do more in less time.</li>
+<li>Reorder priorities, set clear goals, and get things done faster.</li>
+<li>Designed for everyday efficiency.</li>
+</ul>
+
+</div>
+<div className="w-full max-w-md bg-white p-6 rounded-xl shadow-md mt-45 mr-10 transition-opacity duration-300 animate-fadeIn">
+  <h2 className="text-2xl font-semibold text-gray-800 mb-2">Simple & Intuitive</h2>
+ 
+<ul className="list-disc list-inside text-gray-600 mt-2 space-y-1">
+<li>No clutter. Just focus.</li>
+<li>Enjoy a clean, distraction-free interface that works on all devices.</li>
+<li>Perfect for personal and professional use.</li>
+</ul>
+
+</div>
+
+</div>
+)}
     </div>
   );
 }
