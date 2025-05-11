@@ -1,7 +1,12 @@
-@import 'tailwindcss';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Custom styles */
+ol {
+  list-style-type: decimal;
+  padding-left: 20px;
+}
 
 
 
@@ -73,10 +78,6 @@ button:focus-visible {
     background-color: #f9f9f9;
   }
 } */
-ol {
-  list-style-type: decimal; /* Ensures numbers are displayed */
-  padding-left: 20px; /* Adds padding to the left for better visibility */
-}
 /* li {
   margin: 0; /* Reset margin */
   /* padding: 0; Reset padding */
