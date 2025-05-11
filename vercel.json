@@ -8,19 +8,17 @@
     {
       "src": "package.json",
       "use": "@vercel/static-build",
-      "config": {
-        "distDir": "dist"
-      }
+      "config": { "distDir": "dist" }
     }
   ],
   "routes": [
     {
-      "src": "/api/(.*)",
-      "dest": "/backend/src/app.js"
+      "src": "/api/v1/(.*)",
+      "dest": "backend/src/app.js"
     },
     {
       "src": "/(.*)",
-      "dest": "/$1"
+      "dest": "/"
     }
   ]
 } 

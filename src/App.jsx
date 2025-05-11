@@ -1,18 +1,23 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-
-
+import { AuthProvider } from './context/AuthContext';
+import { useAuth } from './context/AuthContext';
 import Todo from './Todo';
+import Auth from './components/Auth';
 
-
-function App() {
- 
+function AppContent() {
+  const { user } = useAuth();
 
   return (
     <>
-     <Todo/>
+      {user ? <Todo /> : <Auth />}
     </>
+  );
+}
+
+function App() {
+  return (
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
   );
 }
 
