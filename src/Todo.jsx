@@ -135,7 +135,7 @@ function Todo() {
 
   return (
     <div className="min-h-screen bg-gradient-to-r from-[#D7EDE1] to-[#014872] flex flex-col items-center py-10">
-      <div className="flex items-center w-full max-w-md mb-8">
+      <div className="flex items-center w-full max-w-md mt-45">
         <h1 className="text-4xl font-bold text-white drop-shadow-lg flex-grow">To-Do List</h1>
         <button
           onClick={() => {
