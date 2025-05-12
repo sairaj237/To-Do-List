@@ -15,7 +15,7 @@ const userSchema = new mongoose.Schema({
     },
     list: [{
       type:  mongoose.Types.ObjectId,
-        ref: 'List'
+        ref: 'Task'
     }]
     
 });

@@ -1,6 +1,7 @@
 import express from 'express';
 import { protect } from '../middlewares/auth.js';
 import Task from '../models/task.js';
+import User from '../models/user.js';
 
 const router = express.Router();
 
@@ -10,6 +11,7 @@ router.get('/', protect, async (req, res) => {
     const tasks = await Task.find({ user: req.user._id }).sort('order');
     res.json({ tasks });
   } catch (error) {
+    console.error('Error fetching tasks:', error);
     res.status(500).json({ message: "Error fetching tasks", error: error.message });
   }
 });
@@ -28,8 +30,18 @@ router.post('/', protect, async (req, res) => {
     });
 
     await task.save();
-    res.status(201).json({ task });
+    
+    // Update user's list array
+    await User.findByIdAndUpdate(
+      req.user._id,
+      { $push: { list: task._id } }
+    );
+
+    // Return the complete task object
+    const populatedTask = await Task.findById(task._id);
+    res.status(201).json({ task: populatedTask });
   } catch (error) {
+    console.error('Error creating task:', error);
     res.status(500).json({ message: "Error creating task", error: error.message });
   }
 });
@@ -42,9 +54,18 @@ router.delete('/:id', protect, async (req, res) => {
       return res.status(404).json({ message: "Task not found" });
     }
 
+    // Remove task from user's list array first
+    await User.findByIdAndUpdate(
+      req.user._id,
+      { $pull: { list: task._id } }
+    );
+
+    // Then delete the task
     await task.deleteOne();
-    res.json({ message: "Task deleted" });
+    
+    res.json({ message: "Task deleted successfully" });
   } catch (error) {
+    console.error('Error deleting task:', error);
     res.status(500).json({ message: "Error deleting task", error: error.message });
   }
 });
@@ -71,8 +92,11 @@ router.put('/reorder', protect, async (req, res) => {
       await Promise.all([task.save(), otherTask.save()]);
     }
 
-    res.json({ message: "Tasks reordered" });
+    // Return updated tasks list
+    const tasks = await Task.find({ user: req.user._id }).sort('order');
+    res.json({ tasks });
   } catch (error) {
+    console.error('Error reordering tasks:', error);
     res.status(500).json({ message: "Error reordering tasks", error: error.message });
   }
 });

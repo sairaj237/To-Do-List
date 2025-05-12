@@ -4,24 +4,28 @@ import { useAuth } from "./context/AuthContext";
 function Todo() {
   const [tasks, setTasks] = useState([]);
   const [newTask, setNewTask] = useState("");
-  const { user, logout } = useAuth();
+  const { user, token, logout } = useAuth();
 
-  // Fetch tasks when component mounts
   useEffect(() => {
-    fetchTasks();
-  }, []);
+    if (token) {
+      console.log('Fetching tasks...');
+      fetchTasks();
+    }
+  }, [token]);
 
   async function fetchTasks() {
     try {
       const response = await fetch('http://localhost:5000/api/v1/tasks', {
         headers: {
-          'email': user.email,
-          'password': user.password
+          'Authorization': `Bearer ${token}`
         }
       });
       if (response.ok) {
         const data = await response.json();
-        setTasks(data.tasks);
+        console.log('Fetched tasks:', data);
+        setTasks(data.tasks || []);
+      } else {
+        console.error('Failed to fetch tasks:', await response.text());
       }
     } catch (error) {
       console.error('Error fetching tasks:', error);
@@ -39,16 +43,18 @@ function Todo() {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'email': user.email,
-            'password': user.password
+            'Authorization': `Bearer ${token}`
           },
           body: JSON.stringify({ title: newTask })
         });
 
         if (response.ok) {
           const data = await response.json();
+          console.log('Added task:', data);
           setTasks(prevTasks => [...prevTasks, data.task]);
           setNewTask("");
+        } else {
+          console.error('Failed to add task:', await response.text());
         }
       } catch (error) {
         console.error('Error adding task:', error);
@@ -56,36 +62,33 @@ function Todo() {
     }
   }
 
-  async function deleteTask(index) {
+  async function deleteTask(taskId, index) {
     try {
-      const taskId = tasks[index]._id;
       const response = await fetch(`http://localhost:5000/api/v1/tasks/${taskId}`, {
         method: 'DELETE',
         headers: {
-          'email': user.email,
-          'password': user.password
+          'Authorization': `Bearer ${token}`
         }
       });
 
       if (response.ok) {
-        const updatedTasks = tasks.filter((_, i) => i !== index);
-        setTasks(updatedTasks);
+        setTasks(prevTasks => prevTasks.filter((_, i) => i !== index));
+      } else {
+        console.error('Failed to delete task:', await response.text());
       }
     } catch (error) {
       console.error('Error deleting task:', error);
     }
   }
 
-  async function moveTaskUp(index) {
+  async function moveTaskUp(taskId, index) {
     if (index > 0) {
       try {
-        const taskId = tasks[index]._id;
         const response = await fetch(`http://localhost:5000/api/v1/tasks/reorder`, {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
-            'email': user.email,
-            'password': user.password
+            'Authorization': `Bearer ${token}`
           },
           body: JSON.stringify({
             taskId,
@@ -94,12 +97,10 @@ function Todo() {
         });
 
         if (response.ok) {
-          const updatedTasks = [...tasks];
-          [updatedTasks[index], updatedTasks[index - 1]] = [
-            updatedTasks[index - 1],
-            updatedTasks[index],
-          ];
-          setTasks(updatedTasks);
+          const data = await response.json();
+          setTasks(data.tasks);
+        } else {
+          console.error('Failed to move task up:', await response.text());
         }
       } catch (error) {
         console.error('Error moving task:', error);
@@ -107,16 +108,14 @@ function Todo() {
     }
   }
 
-  async function moveTaskDown(index) {
+  async function moveTaskDown(taskId, index) {
     if (index < tasks.length - 1) {
       try {
-        const taskId = tasks[index]._id;
         const response = await fetch(`http://localhost:5000/api/v1/tasks/reorder`, {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
-            'email': user.email,
-            'password': user.password
+            'Authorization': `Bearer ${token}`
           },
           body: JSON.stringify({
             taskId,
@@ -125,18 +124,23 @@ function Todo() {
         });
 
         if (response.ok) {
-          const updatedTasks = [...tasks];
-          [updatedTasks[index], updatedTasks[index + 1]] = [
-            updatedTasks[index + 1],
-            updatedTasks[index],
-          ];
-          setTasks(updatedTasks);
+          const data = await response.json();
+          setTasks(data.tasks);
+        } else {
+          console.error('Failed to move task down:', await response.text());
         }
       } catch (error) {
         console.error('Error moving task:', error);
       }
     }
   }
+
+  // Handle Enter key press in input
+  const handleKeyPress = (event) => {
+    if (event.key === 'Enter') {
+      addTask();
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-r from-[#D7EDE1] to-[#014872] flex flex-col items-center py-10">
@@ -157,6 +161,7 @@ function Todo() {
             placeholder="Enter a task"
             value={newTask}
             onChange={handleChange}
+            onKeyPress={handleKeyPress}
             className="flex-1 p-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-400"
           />
           <button
@@ -177,19 +182,19 @@ function Todo() {
               <span className="text-gray-700 font-medium">{task.title}</span>
               <div className="flex space-x-2">
                 <button
-                  onClick={() => deleteTask(index)}
+                  onClick={() => deleteTask(task._id, index)}
                   className="bg-red-500 text-white px-2 py-1 rounded-md hover:bg-red-600 transition"
                 >
                   Delete
                 </button>
                 <button
-                  onClick={() => moveTaskUp(index)}
+                  onClick={() => moveTaskUp(task._id, index)}
                   className="text-white px-3 py-2 rounded-md hover:bg-gray-200 transition"
                 >
                   ⬆️
                 </button>
                 <button
-                  onClick={() => moveTaskDown(index)}
+                  onClick={() => moveTaskDown(task._id, index)}
                   className="text-white px-2 py-1 rounded-md hover:bg-gray-200 transition"
                 >
                   ⬇️
@@ -203,7 +208,7 @@ function Todo() {
       {tasks.length === 0 && (
         <div className="flex flex-wrap gap-4 justify-center w-full px-4 mt-45">
           <div className="w-full sm:w-auto max-w-md bg-white p-6 rounded-xl shadow-md transition-opacity duration-300 animate-fadeIn">
-            <h2 className="text-2xl font-semibold text-gray-800 mb-2">Stay Organized</h2>
+            <h2 className="text-2xl font-semibold text-gray-800 mb-2">Welcome, {user.username}!</h2>
             <ul className="list-disc list-inside text-gray-600 mt-2 space-y-1">
               <li>Keep your tasks in one place</li>
               <li>Create, edit, and manage your to-do items with ease.</li>

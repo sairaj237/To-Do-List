@@ -1,9 +1,15 @@
 import express from 'express';
 import User from '../models/user.js';
 import bcrypt from 'bcrypt';
+import jwt from 'jsonwebtoken';
 import { protect } from '../middlewares/auth.js';
 
 const router = express.Router();
+const JWT_SECRET = 'your-secret-key'; // In production, use environment variable
+
+const generateToken = (userId) => {
+  return jwt.sign({ userId }, JWT_SECRET, { expiresIn: '30d' });
+};
 
 router.post("/register", async (req, res) => {
   try {
@@ -23,10 +29,12 @@ router.post("/register", async (req, res) => {
     await user.save();
 
     const { password: _, ...userData } = user._doc;
+    const token = generateToken(user._id);
 
     res.status(201).json({
       message: "User registered successfully",
-      user: userData
+      user: userData,
+      token
     });
   } catch (error) {
     console.error("Registration error:", error);
@@ -53,10 +61,12 @@ router.post("/signin", async (req, res) => {
     }
 
     const { password: _, ...userData } = user._doc;
+    const token = generateToken(user._id);
 
     res.status(200).json({
       message: "Login successful",
-      user: userData
+      user: userData,
+      token
     });
   } catch (error) {
     console.error("Login error:", error);

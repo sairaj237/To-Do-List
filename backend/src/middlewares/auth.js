@@ -1,21 +1,33 @@
+import jwt from 'jsonwebtoken';
 import User from '../models/user.js';
+
+const JWT_SECRET = 'your-secret-key'; // In production, use environment variable
 
 export const protect = async (req, res, next) => {
   try {
-    const { email, password } = req.headers;
+    let token;
     
-    if (!email || !password) {
-      return res.status(401).json({ message: 'Authentication required' });
+    if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
+      token = req.headers.authorization.split(' ')[1];
+    }
+    
+    if (!token) {
+      return res.status(401).json({ message: 'Not authorized, no token' });
     }
 
-    const user = await User.findOne({ email }).select('-password');
-    
-    if (!user) {
-      return res.status(401).json({ message: 'User not found' });
-    }
+    try {
+      const decoded = jwt.verify(token, JWT_SECRET);
+      const user = await User.findById(decoded.userId).select('-password');
+      
+      if (!user) {
+        return res.status(401).json({ message: 'User not found' });
+      }
 
-    req.user = user;
-    next();
+      req.user = user;
+      next();
+    } catch (error) {
+      return res.status(401).json({ message: 'Not authorized, token failed' });
+    }
   } catch (error) {
     res.status(401).json({ message: 'Authentication failed' });
   }
