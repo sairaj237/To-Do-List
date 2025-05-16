@@ -1,7 +1,7 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/user.js';
 
-const JWT_SECRET = 'your-secret-key'; // In production, use environment variable
+const JWT_SECRET = 'process.env.JWT_SECRET'; // In production, use environment variable
 
 export const protect = async (req, res, next) => {
   try {

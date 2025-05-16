@@ -5,7 +5,7 @@ import jwt from 'jsonwebtoken';
 import { protect } from '../middlewares/auth.js';
 
 const router = express.Router();
-const JWT_SECRET = 'your-secret-key'; // In production, use environment variable
+const JWT_SECRET = 'process.env.JWT_SECRET'; // In production, use environment variable
 
 const generateToken = (userId) => {
   return jwt.sign({ userId }, JWT_SECRET, { expiresIn: '30d' });

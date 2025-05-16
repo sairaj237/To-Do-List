@@ -4,6 +4,9 @@ import config from './config/config.js';
 import "./controllers/connect.js";
 import auth from "./routes/auth.js";
 import tasks from "./routes/tasks.js";
+import dotenv from 'dotenv';
+dotenv.config();
+
 
 const app = express();
 
