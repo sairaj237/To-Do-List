@@ -15,7 +15,7 @@ function Todo() {
 
   async function fetchTasks() {
     try {
-      const response = await fetch('http://localhost:5000/api/v1/tasks', {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/v1/tasks`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -39,7 +39,7 @@ function Todo() {
   async function addTask() {
     if (newTask.trim() !== "") {
       try {
-        const response = await fetch('http://localhost:5000/api/v1/tasks', {
+        const response = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/tasks`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -64,7 +64,7 @@ function Todo() {
 
   async function deleteTask(taskId, index) {
     try {
-      const response = await fetch(`http://localhost:5000/api/v1/tasks/${taskId}`, {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/tasks/${taskId}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${token}`
@@ -84,7 +84,7 @@ function Todo() {
   async function moveTaskUp(taskId, index) {
     if (index > 0) {
       try {
-        const response = await fetch(`http://localhost:5000/api/v1/tasks/reorder`, {
+        const response = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/tasks/reorder`, {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
@@ -111,7 +111,7 @@ function Todo() {
   async function moveTaskDown(taskId, index) {
     if (index < tasks.length - 1) {
       try {
-        const response = await fetch(`http://localhost:5000/api/v1/tasks/reorder`, {
+        const response = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/tasks/reorder`, {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',

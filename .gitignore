@@ -29,5 +29,6 @@ dist-ssr/
 *.sln
 *.sw?
 backend/.env
+frontend/.env
 
 .vercel
