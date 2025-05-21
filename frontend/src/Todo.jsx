@@ -15,7 +15,7 @@ function Todo() {
 
   async function fetchTasks() {
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/v1/tasks`, {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/tasks`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
