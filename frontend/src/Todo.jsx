@@ -15,20 +15,29 @@ function Todo() {
 
   async function fetchTasks() {
     try {
+      console.log('API URL:', import.meta.env.VITE_API_URL);
+      console.log('Token:', token);
       const response = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/tasks`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
       });
+      console.log('Response status:', response.status);
       if (response.ok) {
         const data = await response.json();
         console.log('Fetched tasks:', data);
         setTasks(data.tasks || []);
       } else {
-        console.error('Failed to fetch tasks:', await response.text());
+        const errorText = await response.text();
+        console.error('Failed to fetch tasks. Status:', response.status);
+        console.error('Error response:', errorText);
       }
     } catch (error) {
       console.error('Error fetching tasks:', error);
+      console.error('Error details:', {
+        message: error.message,
+        stack: error.stack
+      });
     }
   }
 
