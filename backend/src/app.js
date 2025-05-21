@@ -24,6 +24,11 @@ app.get('/', (req, res) => {
   res.send('Todo List API');
 });
 
+// Test endpoint
+app.get('/test', (req, res) => {
+  res.json({ message: 'Backend is working!' });
+});
+
 app.use("/api/v1/auth", auth);
 app.use("/api/v1/tasks", tasks);
 
