@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 
+
 function Auth() {
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [username, setUsername] = useState('');
   const [error, setError] = useState('');
-  const { login, register } = useAuth();
+  const { login, register,googleLogin } = useAuth();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -25,6 +26,14 @@ function Auth() {
       }
     }
   };
+
+ const handleGoogleSignIn = async () => {
+    const result = await googleLogin();
+    if (!result.success) {
+      setError(result.error);
+    }
+  };
+
 
   return (
     <div className="min-h-screen bg-gradient-to-r from-[#D7EDE1] to-[#014872] flex flex-col items-center justify-center py-10">
@@ -82,6 +91,14 @@ function Auth() {
             {isLogin ? 'Sign In' : 'Create Account'}
           </button>
         </form>
+        <div className="mt-6 text-center">
+          <button
+            onClick={handleGoogleSignIn}
+            className="w-full bg-red-500 text-white py-3 rounded-lg font-semibold hover:bg-red-600 transition"
+          >
+            Sign In with Google
+          </button>
+        </div>
 
         <div className="mt-6 text-center">
           <button

@@ -1,4 +1,6 @@
 import { createContext, useState, useContext } from 'react';
+import { app } from '../firebase';
+import { getAuth, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 
 const AuthContext = createContext(null);
 
@@ -8,6 +10,8 @@ export const AuthProvider = ({ children }) => {
   return savedUser ? JSON.parse(savedUser) : null;
 });
   const [token, setToken] = useState(() => localStorage.getItem('token'));
+
+  const auth = getAuth(app); 
 
   const login = async (email, password) => {
     try {
@@ -59,6 +63,25 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+
+  const googleLogin = async () => {
+    const provider = new GoogleAuthProvider();
+    try {
+      const result = await signInWithPopup(auth, provider);
+      const user = result.user;
+      const token = await user.getIdToken();
+      
+      setUser(user);
+      setToken(token);
+      localStorage.setItem('token', token);
+      localStorage.setItem('user', JSON.stringify(user));
+      
+      return { success: true };
+    } catch (error) {
+      return { success: false, error: error.message };
+    }
+  };
+
   const logout = () => {
     setUser(null);
     setToken(null);
@@ -67,7 +90,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, login, register, logout }}>
+    <AuthContext.Provider value={{ user, token, login, register, googleLogin,logout }}>
       {children}
     </AuthContext.Provider>
   );
