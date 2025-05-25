@@ -79,14 +79,35 @@ router.post("/google", async (req, res) => {
   try {
     const { email, username, googleId,firebaseToken } = req.body;
 
-    if (!email || !googleId || !firebaseToken) {
-      return res.status(400).json({ message: "Email and Google ID are required" });
+
+    console.log('Received Google auth request:', {
+      email,
+      username,
+      googleId,
+      hasToken: !!firebaseToken
+    });
+
+    if (!email) {
+      return res.status(400).json({ message: "Email is required" });
+    }
+    if (!googleId) {
+      return res.status(400).json({ message: "Google ID is required" });
+    }
+    if (!firebaseToken) {
+      return res.status(400).json({ message: "Firebase token is required" });
     }
 
     try {
       const decodedToken = await verifyFirebaseToken(firebaseToken);
+      console.log('Decoded Firebase token:', {
+        uid: decodedToken.uid,
+        email: decodedToken.email
+      });
       if (decodedToken.uid !== googleId) {
         return res.status(401).json({ message: "Invalid Google ID" });
+      }
+      if (decodedToken.email !== email) {
+        return res.status(401).json({ message: "Email mismatch" });
       }
     } catch (error) {
       console.error('Firebase token verification failed:', error);
@@ -104,6 +125,9 @@ router.post("/google", async (req, res) => {
         password: await bcrypt.hash(googleId, 10) // Use googleId as password
       });
       await user.save();
+      console.log('Created new user:', { email, username: user.username });
+    }else {
+      console.log('Found existing user:', { email, username: user.username });
     }
 
     const { password: _, ...userData } = user._doc;

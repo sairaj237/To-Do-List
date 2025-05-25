@@ -1,6 +1,7 @@
 import { createContext, useState, useContext } from 'react';
 import { app } from '../firebase';
 import { getAuth, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import PropTypes from 'prop-types';
 
 const AuthContext = createContext(null);
 
@@ -33,7 +34,7 @@ export const AuthProvider = ({ children }) => {
       } else {
         return { success: false, error: data.message };
       }
-    } catch (error) {
+    } catch  {
       return { success: false, error: 'Failed to connect to server' };
     }
   };
@@ -58,7 +59,7 @@ export const AuthProvider = ({ children }) => {
       } else {
         return { success: false, error: data.message };
       }
-    } catch (error) {
+    } catch  {
       return { success: false, error: 'Failed to connect to server' };
     }
   };
@@ -69,7 +70,16 @@ export const AuthProvider = ({ children }) => {
     try {
       const result = await signInWithPopup(auth, provider);
       const user = result.user;
-      
+       const firebaseToken = await user.getIdToken();
+
+ console.log('Google user data:', {
+        email: user.email,
+        displayName: user.displayName,
+        uid: user.uid,
+        hasToken: !!firebaseToken
+      });
+
+
       // Send user data to backend
       const response = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/auth/google`, {
         method: 'POST',
@@ -79,11 +89,13 @@ export const AuthProvider = ({ children }) => {
         body: JSON.stringify({
           email: user.email,
           username: user.displayName || user.email.split('@')[0],
-          googleId: user.uid
+          googleId: user.uid,
+          firebaseToken
         }),
       });
 
       const data = await response.json();
+       console.log('Backend response:', data);
       if (response.ok) {
         setUser(data.user);
         setToken(data.token);
@@ -91,9 +103,11 @@ export const AuthProvider = ({ children }) => {
         localStorage.setItem('user', JSON.stringify(data.user));
         return { success: true };
       } else {
+        console.error('Google auth failed:', data.message);
         return { success: false, error: data.message };
       }
     } catch (error) {
+       console.error('Google auth error:', error);
       return { success: false, error: error.message };
     }
   } ;
@@ -110,6 +124,11 @@ export const AuthProvider = ({ children }) => {
       {children}
     </AuthContext.Provider>
   );
+};
+
+
+AuthProvider.propTypes = {
+  children: PropTypes.node.isRequired,
 };
 
 export const useAuth = () => {
