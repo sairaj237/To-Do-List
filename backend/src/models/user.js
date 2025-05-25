@@ -13,6 +13,10 @@ const userSchema = new mongoose.Schema({
         type: String,
         required: true,
     },
+    googleId: {
+      type: String,
+      sparse: true
+  },
     list: [{
       type:  mongoose.Types.ObjectId,
         ref: 'Task'

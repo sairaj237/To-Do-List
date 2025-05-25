@@ -64,23 +64,39 @@ export const AuthProvider = ({ children }) => {
   };
 
 
-  const googleLogin = async () => {
+ const googleLogin = async () => {
     const provider = new GoogleAuthProvider();
     try {
       const result = await signInWithPopup(auth, provider);
       const user = result.user;
-      const token = await user.getIdToken();
       
-      setUser(user);
-      setToken(token);
-      localStorage.setItem('token', token);
-      localStorage.setItem('user', JSON.stringify(user));
-      
-      return { success: true };
+      // Send user data to backend
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/auth/google`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email: user.email,
+          username: user.displayName || user.email.split('@')[0],
+          googleId: user.uid
+        }),
+      });
+
+      const data = await response.json();
+      if (response.ok) {
+        setUser(data.user);
+        setToken(data.token);
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('user', JSON.stringify(data.user));
+        return { success: true };
+      } else {
+        return { success: false, error: data.message };
+      }
     } catch (error) {
       return { success: false, error: error.message };
     }
-  };
+  } ;
 
   const logout = () => {
     setUser(null);

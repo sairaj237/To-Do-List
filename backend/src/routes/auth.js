@@ -74,6 +74,41 @@ router.post("/signin", async (req, res) => {
   }
 });
 
+router.post("/google", async (req, res) => {
+  try {
+    const { email, username, googleId } = req.body;
+
+    if (!email || !googleId) {
+      return res.status(400).json({ message: "Email and Google ID are required" });
+    }
+
+    // Check if user exists
+    let user = await User.findOne({ email });
+
+    if (!user) {
+      // Create new user if doesn't exist
+      user = new User({
+        email,
+        username: username || email.split('@')[0],
+        googleId,
+        password: await bcrypt.hash(googleId, 10) // Use googleId as password
+      });
+      await user.save();
+    }
+
+    const { password: _, ...userData } = user._doc;
+    const token = generateToken(user._id);
+
+    res.status(200).json({
+      message: "Google authentication successful",
+      user: userData,
+      token
+    });
+  } catch (error) {
+    console.error("Google auth error:", error);
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+});
 // Get current user profile
 router.get("/me", protect, async (req, res) => {
   try {
