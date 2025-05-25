@@ -3,6 +3,7 @@ import User from '../models/user.js';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { protect } from '../middlewares/auth.js';
+import { verifyFirebaseToken } from '../config/firebase.js';
 
 const router = express.Router();
 const JWT_SECRET = 'process.env.JWT_SECRET'; // In production, use environment variable
@@ -76,12 +77,21 @@ router.post("/signin", async (req, res) => {
 
 router.post("/google", async (req, res) => {
   try {
-    const { email, username, googleId } = req.body;
+    const { email, username, googleId,firebaseToken } = req.body;
 
-    if (!email || !googleId) {
+    if (!email || !googleId || !firebaseToken) {
       return res.status(400).json({ message: "Email and Google ID are required" });
     }
 
+    try {
+      const decodedToken = await verifyFirebaseToken(firebaseToken);
+      if (decodedToken.uid !== googleId) {
+        return res.status(401).json({ message: "Invalid Google ID" });
+      }
+    } catch (error) {
+      console.error('Firebase token verification failed:', error);
+      return res.status(401).json({ message: "Invalid Firebase token" });
+    }
     // Check if user exists
     let user = await User.findOne({ email });
 
