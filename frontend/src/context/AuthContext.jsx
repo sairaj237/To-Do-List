@@ -14,9 +14,20 @@ export const AuthProvider = ({ children }) => {
 
   const auth = getAuth(app); 
 
+  // Get the base API URL based on environment
+  const getApiUrl = (endpoint = '') => {
+    if (import.meta.env.PROD) {
+      // In production, use the full URL from environment variables
+      const baseUrl = import.meta.env.VITE_API_URL || 'https://to-do-list-jomy.onrender.com';
+      return `${baseUrl}${endpoint}`;
+    }
+    // In development, use the endpoint as-is (proxy will add /api)
+    return endpoint;
+  };
+
   const login = async (email, password) => {
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/auth/signin`, {
+      const response = await fetch(getApiUrl('/api/v1/auth/signin'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -41,7 +52,7 @@ export const AuthProvider = ({ children }) => {
 
   const register = async (email, username, password) => {
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/auth/register`, {
+      const response = await fetch(getApiUrl('/api/v1/auth/register'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -81,7 +92,7 @@ export const AuthProvider = ({ children }) => {
 
 
       // Send user data to backend
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/auth/google`, {
+      const response = await fetch(getApiUrl('/api/v1/auth/google'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

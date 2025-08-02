@@ -80,24 +80,59 @@ router.put('/reorder', protect, async (req, res) => {
       return res.status(404).json({ message: "Task not found" });
     }
 
-    const otherTask = await Task.findOne({
-      user: req.user._id,
-      order: direction === 'up' ? task.order - 1 : task.order + 1
-    });
-
-    if (otherTask) {
-      const tempOrder = task.order;
-      task.order = otherTask.order;
-      otherTask.order = tempOrder;
-      await Promise.all([task.save(), otherTask.save()]);
-    }
-
-    // Return updated tasks list
+    // Get all tasks sorted by current order
     const tasks = await Task.find({ user: req.user._id }).sort('order');
-    res.json({ tasks });
+    
+    // Find the current task's index
+    const currentIndex = tasks.findIndex(t => t._id.toString() === taskId);
+    
+    if (currentIndex === -1) {
+      return res.status(404).json({ message: "Task not found in user's tasks" });
+    }
+    
+    // Calculate the target index based on direction
+    const targetIndex = direction === 'up' ? currentIndex - 1 : currentIndex + 1;
+    
+    // Check if the move is valid
+    if (targetIndex < 0 || targetIndex >= tasks.length) {
+      return res.json({ tasks }); // No change if move is invalid
+    }
+    
+    // Swap the orders of the current task and the target task
+    const tempOrder = tasks[currentIndex].order;
+    tasks[currentIndex].order = tasks[targetIndex].order;
+    tasks[targetIndex].order = tempOrder;
+    
+    // Save all tasks to ensure orders are updated
+    await Promise.all(tasks.map(t => t.save()));
+    
+    // Get the updated tasks list
+    const updatedTasks = await Task.find({ user: req.user._id }).sort('order');
+    res.json({ tasks: updatedTasks });
   } catch (error) {
     console.error('Error reordering tasks:', error);
     res.status(500).json({ message: "Error reordering tasks", error: error.message });
+  }
+});
+
+// Update a task
+router.put('/:id', protect, async (req, res) => {
+  try {
+    const { title } = req.body;
+    const task = await Task.findOneAndUpdate(
+      { _id: req.params.id, user: req.user._id },
+      { title },
+      { new: true, runValidators: true }
+    );
+
+    if (!task) {
+      return res.status(404).json({ message: "Task not found" });
+    }
+
+    res.json({ task });
+  } catch (error) {
+    console.error('Error updating task:', error);
+    res.status(500).json({ message: "Error updating task", error: error.message });
   }
 });
 
