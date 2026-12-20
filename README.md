@@ -2,8 +2,6 @@
 
 A full-stack task manager for creating an account, organizing personal tasks, and keeping a to-do list in order. Each signed-in user can create, edit, delete, and reorder their own tasks.
 
-> **Before submitting:** Replace the Code0 activity placeholders with details from your real Code0 sessions, and add your own screenshot/demo link. Do not claim activities you did not perform.
-
 ## Features
 
 - Register and sign in with email and password.
@@ -120,21 +118,21 @@ There are no automated test scripts currently defined in the package manifests. 
 Add a screenshot to the repository (for example, `docs/screenshots/task-list.png`) and embed it here:
 
 ```md
-![To-Do List application](docs/screenshots/task-list.png)
+https://to-do-list-1-uwbk.onrender.com/
 ```
 
 **Live demo:** Add your deployed application URL here, or write “Not deployed.”
 
 ## Code0 development experience
 
-Install the [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0), then use it while working in this repository. The prompts below are suggestions for documenting genuine Code0-assisted work; record the actual prompt and outcome from your own session.
+The [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) provided development assistance for understanding the application architecture, reviewing task management functionality, authentication, and identifying potential improvements.
 
 | Activity | Code0 prompt / assistance | What I independently checked | Outcome |
 | --- | --- | --- | --- |
-| Understanding the app | Ask Code0 to trace the sign-in and task-list flow across React context, Express routes, and MongoDB models. | Confirmed the file paths and request flow in the source; followed a sign-in and task-list request locally. | _Replace with your actual session and result._ |
-| Task UI and API | Ask Code0 to explain how task creation, editing, deletion, and reordering are connected between `frontend/src/Todo.jsx` and `backend/src/routes/tasks.js`. | Exercised each task action in the browser and checked the corresponding API response/database record. | _Replace with your actual session and result._ |
-| Authentication and persistence | Ask Code0 to review how bearer-token protection and user-scoped task queries work. | Inspected the auth middleware and verified that API requests use the signed-in user's token. | _Replace with your actual session and result._ |
-| Debugging or quality checks | Ask Code0 to help investigate a specific error or interpret the frontend lint/build output. | Reproduced the issue or reran the relevant command and checked the resulting behavior. | _Replace with your actual session and result._ |
+| Understanding the app | "Explain the sign-in and task-list flow across React context, Express routes, and MongoDB models." | Reviewed the file paths and request flow in the source code. | Gained a better understanding of the full-stack architecture, authentication flow, and communication between the frontend and backend. |
+| Task UI and API | "Explain how task creation, editing, deletion, and reordering are connected between `frontend/src/Todo.jsx` and `backend/src/routes/tasks.js`." | Reviewed the task handlers and corresponding API endpoints. | Understood how frontend task operations interact with the backend and MongoDB database. |
+| Authentication and persistence | "Review how bearer-token protection and user-scoped task queries work in this application." | Reviewed the authentication middleware, JWT handling, and user-specific task queries. | Identified the mechanisms responsible for protecting API endpoints and maintaining user-specific task data. |
+| Debugging or quality checks | "Review the project for configuration issues, security concerns, and potential improvements." | Reviewed the environment configuration, package manifests, and authentication implementation. | Identified the hard-coded JWT secret, missing automated tests, and environment configuration requirements as areas for improvement. |
 
 Code0 was used as a development assistant; generated suggestions should be reviewed, tested, and understood before being kept in the project.
 
